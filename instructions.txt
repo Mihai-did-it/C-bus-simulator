@@ -1,0 +1,163 @@
+CSE 101 -- Prog 2
+
+Due before midnight, Sunday, November 12, 2023. 
+Late submissions will not be accepted/graded.
+
+
+Changelog:
+
+Nov 8, 2023:Updated the Bus0.out and Bus1.out files
+Objectives:
+
+Implement a Priority Queue ADT using heap for a bus transportation system simulation, where multiple buses transport people to various stops.
+Description:
+
+This program will require you to implement Priority Queue ADT using heap and an application that uses your implementation. The application is a bus transportation system where we have multiple buses transporting people across different stops. The goal is to load people onto buses based on their destination, age, and ticket type, ensuring efficient transportation of passengers to their intended destinations. We will simulate this process and look into how a priority queue can be used to efficiently manage the transportation of passengers.
+Details:
+
+As before, input will be from stdin and output will be to stdout.
+
+Heap: 
+Heap is a data structure that maintains an ordering of elements. You will use Heaps to implement priority queue. This will be a max heap similiar to the textbook. For this assignment, you will complete the interface provided in Heap.h and the implementation in Heap.c.
+
+Priority Queue ADT: 
+Unlike the sequential processing of items in a queue, a priority queue would process items in the order of their priority or value (also known as keys). For instance, in a quiz-taking strategy setting, students might prioritize questions based on their point value, or they might tackle problems they feel most confident about first. You can implement the operations supported by a priority queue using the heap that you developed. These include the ones mentioned in the PriorityQueue.h which you will implement in the PriorityQueue.c file.
+Application: Bus Transportation System
+This part requires you to develop a system where several buses transport people across different stops. The goal is to load people onto buses based on their destination, age, and ticket type, ensuring efficient transportation of passengers to their intended destinations.
+
+Details:
+
+Stops:
+
+Each stop is named sequentially starting with A, B, C, and so on.
+For each stop, a file will provide details of the people waiting. This file will contain names, list of destinations (in order), ages, and ticket types for each person. Note that a person can have multiple stops they wish to go to.
+Sample Input for a Stop:
+
+This sample input represents the people waiting at stop A:
+
+Each line represents an individual person waiting at the stop.
+The first column provides the person's name.
+The second column lists the sequence of stops they wish to travel to. For instance, John wants to travel to stops `B` and then `C`.
+The third column mentions the age of the person. John is 25 years old, and Jane is 29 years old.
+The fourth column specifies the ticket type the individual possesses, which can be either `economy` or `business`.
+	stopA.in
+	John|B,C|25|economy
+	Jane|C|29|business
+	
+Bus:
+
+The total number of buses is provided.
+For each bus, the number of business class and economy class seats is given. Each bus also has a list of stops it will cover.
+Once a bus reaches its final destination, it returns to its starting point.
+At every timestamp, each bus advances by one step. If the current stop isn't on the bus's list, it won't stop there.
+When the bus reaches a stop it caters to, it checks if people need to be dropped off or taken in.
+Note:You need to use two priority queues to hold the list of people at a stop. One for the business class people, and one for the economy class people. The priority will be given via age i.e older people will have a higher priority, hence the max heap. 
+Drop: Drop off passengers whose current destination matches the bus stop. Update their list of destinations. If they have no more destinations left, they exit the system.
+Entry: If there are available seats based on the passengers' ticket types, allow passengers to board. Entry is determined based on priority. Priority is first based on age. In the event of a tie, priority goes to whoever was in the queue first. Ensure that the bus covers the passenger's next destination.
+Sample Bus Configuration Input:
+
+The first line lists all the possible stops in the system. In this case, there are stops: A, B, C, D, E, F, G, H.
+The second line specifies the total number of buses in the system. In this example, there are 2 buses.
+Following lines detail each bus:
+
+Bus1: It has 10 business class and 15 economy class seats. Its starting stop is A. It stops at A, B, C, and D.
+Bus2: It has 5 business class and 10 economy class seats. Its starting stop is A. It stops at A, C, and D.
+	busconfig.in
+	A,B,C,D,E,F,G,H
+	2
+	Bus1|10,15|A|ABCD
+	Bus2|5,10|A|ACD
+	
+Output:
+
+For each bus, generate a file named busname.out (where busname is the name of the bus). 
+This file will have:
+The state of the bus at each timestamp before loading/unloading passengers.
+If the bus doesn't actually stop at a station, repeat the previous state.
+Sample Output for a Bus:
+
+This sample output demonstrates the state of Bus1 at different timestamps:
+
+The first column specifies the timestamp. The simulation starts at timestamp 0.
+The second column provides details about the passengers on the bus at that particular timestamp. It lists the passengers by name and their ticket type.
+For instance, at timestamp 0, the bus is empty. At timestamp 1, John with an economy class ticket is onboard, along with Jane who has a business class ticket.
+	Bus1.out
+	0|Empty
+	1|Jane(business) John(economy)
+	
+Example input/output files:
+
+busconfig.in: The input file containing a list of stops, the number of buses, and the details of each bus.
+stopA.in: The details of people at stop A at the start of the program.
+stopB.in: The details of people at stop B at the start of the program.
+stopC.in: The details of people at stop C at the start of the program.
+Bus0.out: Periodic state of bus 0 at every time stamp.
+Bus1.out: Periodic state of bus 1 at every time stamp.
+Implementation Steps (Algorithm)
+
+You start off by reading the busconfig.in file from stdin.
+The first line will contain the list of all the bus stops. The maximum stops can be 26 (Anywhere from A-Z). In the provided example, we have 3 stops (A, B, C)
+The next line contains the number of buses (lets say x)
+You will read x lines from this point, each line denoting a bus.
+Read each line and initialize each bus item, using the above methodology for initializing buses
+
+You then read a file for each stop
+Each line will contain information about each passenger.
+Each of the items has their own significance. For example, the 3rd column, denoting the age of the person will be used as their priority
+
+Each person will have a list of destinations they would like to go to. Within that list, there would be a next destination that they would like to go to.
+Each bus will have a list of valid destinations it can go to. Each person will also have a list of destinations. If a person's next destination does not match the valid destinations of a bus, the bus does not consider loading that person.
+Because of this, lets say a bus reaches a station, but the people with top n priorities have their next destinations which are not valid destinations as per the bus. So they get removed and added to a temp priority queue, till all the seats of the bus have been filled by people whose next destination is a valid destination for the bus, based on their ages, or there are no more people left in the main priority queue. Once one of these two conditions is met, people are shifted back from the temp priority queue to the main priority queue.
+There will be 2 priority queues per stop, one for the business class people, one for the economy class passengers.
+
+Each of the buses will have a starting stop. After every time stamp, each bus stops at the next possible stop. All the bus keep doing this moving from one stop to the next, till there are no more people left in the system.
+When a bus reaches a stop, it writes down its current state in its respective outfile. The state includes the current timestamp in the first column, followed by the name and type of seat of all the people in the bus currently.
+The names and seat types are written based on the type of ticket and age. Business class people with the highest age are written first, followed by business class people with lower age, followed by economy class people with higher age, followed by economy class people with lower age.
+
+After writing the state, the bus checks if its a valid stop for it. If it is:
+it first drops of people who have that stop as their next destination, and removes that destinaton from each of their destination lists.
+It then loads all the people who have one of the valid destinations of the bus as their next destination
+If its not a valid stop, the bus continues moving.
+You handle buses per stop one by one, starting from bus0 and so on. There can be multiple buses reaching the same stop, or each bus reaching a different stop. You need to track the current stop of each bus. Regardless of how many buses are reaching the stop at the same time, you handle each bus starting from bus0, bus1 and so on.
+This continues, till all the people in the system have been dropped to all their destinations.
+Files for this program:
+
+The following files are provided to you, and should all be submitted with your work:
+
+Makefile: Makefile for compiling your code. Do not change this file.
+Heap.h: Do not change this file. It has a list of functions that you need to implement for the Heap.
+Heap.c: This is where you define the Heap struct and implement your Heap.
+PriorityQueue.h: Do not change this file. It has a list of functions that you need to implement for the Priority Queue ADT.
+PriorityQueue.c: This is where you define the Priority Queue struct and implement your Priority Queue ADT.
+simulator.c: This file implements the simulator for the bus transportation system, simulating the movement and interactions of buses and passengers across different stops.
+FAQs:
+
+Will the heap be of a fixed capacity always? Lets say the size of the heap becomes equal to its capacity, does the heap then stop accepting more elements to be inserted?
+Yes, the heap will have a fixed capacity, but it is a dynamic heap, not a static heap. What this means is that once the size of the heap becomes equal to its capacity, the heap will double its capacity to allow for more elements to be inserted. 
+
+Since its a dynamic heap, when we are deleting elements from the heap (via extractMax), once the size becomes smaller than half the capacity, do we dynamically make the capacity of the heap half its original capacity to save space, or is that not needed?
+You could do that, but that is not necessary. In practical applications where you are certain that a lot of deletes (extractMax) are supposed to take place continuously, halving the capacity of a heap can be a good decision wrt space, but its not required for this assignment. 
+
+Rubrics (Needs modification after solution is available):
+
+22 points for the Heap. There are a total of 11 functions. Each function is worth 2 points.
+8 points for the Priority Queue. There are a total of 4 functions. Each function is worth 2 points.
+50 points for 5 test cases:
+10 points: Basic functionality (e.g., can the program read input files and produce any output?)
+10 points: Proper bus passenger loading/unloading based on age priority.
+10 points: Handling multiple buses and multiple stops.
+10 points: Proper functioning of the priority queue in a complex scenario (e.g., when multiple passengers have the same age).
+10 points: Edge cases (e.g., no passengers at a stop, bus with no stops, etc.)
+10 points for following all the instructions correctly.
+10 points for comments and well-documented code.
+Who graded your assignment based on your last name:
+
++++:   a* - j*
++++:  k* - m*
++++:   n* - z*
+Submission:
+
+Make sure that you've compiled and tested your code on the campus unix timeshare before submitting. On the unix timeshare, put materials in a folder named prog2.
+In the same directory where you have the prog2 folder, the following command will recursively archive the contents of your prog2 folder into a file named prog2.zip 
+zip -r prog2.zip prog2
+Submit prog2.zip on Canvas under program 2. You can submit as often as you want up until the deadline. We will only look at your most recent submission.
